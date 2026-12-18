@@ -1,0 +1,246 @@
+% Publication-grade monochrome TikZ figures matching the house style.
+\tikzset{
+  rig node/.style={draw=black!80, inner xsep=7pt, inner ysep=5pt, font=\footnotesize, line width=.55pt, align=center},
+  rig box/.style={rig node, text width=4.0cm, align=center, minimum height=2.25cm},
+  rig arrow/.style={->, >=Stealth, draw=black!85, line width=.65pt},
+  rig thin/.style={draw=black!45, line width=.45pt},
+  rig active/.style={draw=black, line width=1.15pt},
+  rig vtx/.style={circle, draw=black!85, fill=white, inner sep=0pt, minimum size=13pt, font=\scriptsize},
+  rig vtxhi/.style={rig vtx, fill=black!14, line width=.8pt},
+  rig pt/.style={circle, draw=black!85, fill=black, inner sep=0pt, minimum size=3.8pt},
+  rig ptopen/.style={circle, draw=black!85, fill=white, inner sep=0pt, minimum size=4.2pt, line width=.65pt}
+}
+
+% Figure 1: Proof dependency diagram.
+\newcommand{\RigidityArchitectureFigure}{%
+  \begin{tikzpicture}[font=\footnotesize]
+    \node[rig node, minimum width=13.2cm] (base) at (0,0)
+      {Balanced modification $f$ of an arbitrary bent function $b:\F^{2m}\to\F$ on an affine $(m+d)$-flat $A$\\
+       Affine invariance and coordinate reduction (Section~\ref{sec:prelim})};
+
+    \node[rig box] (left) at (-4.55,-2.42)
+      {\textbf{Flat Rigidity}\\[2pt]
+       $m$-flats (exact)\\
+       $(m+1)$-flats (sharp)\\
+       $(m+d)$-flats ($\frac{4}{3}m$ barrier)\\
+       Section~\ref{sec:flat}};
+
+    \node[rig box] (mid) at (0,-2.42)
+      {\textbf{$K_6$ Box-Walsh ($d=2$)}\\[2pt]
+       $32{,}768$ orthants algebraically\\
+       Beats Shor+RLT SDP\\
+       Subspace $8$-flats: $\nl \le 2010$\\
+       Section~\ref{sec:k6}};
+
+    \node[rig box] (right) at (4.55,-2.42)
+      {\textbf{Non-Subspace All-$d$}\\[2pt]
+       Uniform $\bmod\,4$ sign sums\\
+       All-rank $m$-plateaued $L_1$\\
+       $|S_{2^m}|\le 4$ ($\nl \le 2010$)\\
+       Section~\ref{sec:plateaued}};
+
+    \node[rig node, minimum width=13.2cm] (cone) at (0,-4.78)
+      {\textbf{Bent-Cone Theory} (Section~\ref{sec:cone}): all-$d$ $k$-flat and $d$-flat perturbation bounds,\\
+       complete $d=2$ closure, and unconditional all-degree, all-$E\ge 0$ closure of the $d=3$ Bent Cone};
+
+    \draw[rig arrow] (base.south) -- (mid.north);
+    \draw[line width=.65pt, draw=black!85] (base.south) -- (0,-0.88) coordinate (sp);
+    \draw[rig arrow] (sp) -| (left.north);
+    \draw[rig arrow] (sp) -| (right.north);
+
+    \coordinate (jn) at (0,-3.92);
+    \draw[line width=.65pt, draw=black!85] (left.south) |- (jn) -| (right.south);
+    \draw[line width=.65pt, draw=black!85] (mid.south) -- (jn);
+    \draw[rig arrow] (jn) -- (cone.north);
+  \end{tikzpicture}%
+}
+
+% Figure 2: K6 degree rule (left) and Bent-Cone d=2 exact curve vs degree-2 Shor+RLT SDP (right).
+\newcommand{\KSixDegreeRuleFigure}{%
+  \begin{tikzpicture}[font=\scriptsize]
+    % Left panel: K_6 graph on V_6 with active edges highlighted
+    \begin{scope}[shift={(-3.75,0)}]
+      \node[font=\footnotesize] at (0.35,2.08) {(a) Active-edge degree rule on $K_6(V_6)$};
+      \foreach \i/\ang in {1/90, 2/30, 3/-30, 4/-90, 5/-150, 6/150} {
+        \coordinate (p\i) at (\ang:1.38);
+      }
+      % Background K_6 edges
+      \foreach \i in {1,...,6} {
+        \foreach \j in {\i,...,6} {
+          \ifnum\i<\j
+            \draw[rig thin] (p\i) -- (p\j);
+          \fi
+        }
+      }
+      % Highlighted active edges: v1 has deg 4 (vertex eq), v2 has deg 3 (3-star), others <= 2
+      \draw[rig active] (p1) -- (p2);
+      \draw[rig active] (p1) -- (p3);
+      \draw[rig active] (p1) -- (p5);
+      \draw[rig active] (p1) -- (p6);
+      \draw[rig active] (p2) -- (p3);
+      \draw[rig active] (p2) -- (p4);
+
+      \node[rig vtxhi] at (p1) {$v_1$};
+      \node[rig vtxhi] at (p2) {$v_2$};
+      \node[rig vtx]   at (p3) {$v_3$};
+      \node[rig vtx]   at (p4) {$v_4$};
+      \node[rig vtx]   at (p5) {$v_5$};
+      \node[rig vtx]   at (p6) {$v_6$};
+
+      \node[anchor=west, align=left] at (1.52,1.08) {$\deg_A(v_1)=4$\\[-1pt]vertex eq.\ ($\tfrac{1}{2}$)};
+      \node[anchor=west, align=left] at (1.52,0.08) {$\deg_A(v_2)=3$\\[-1pt]$3$-star ($\tfrac{1}{2}$)};
+      \node[anchor=west, align=left] at (1.52,-0.92) {$\deg_A(v_i)\le 2$\\[-1pt]weight $0$};
+
+      \node[align=center] at (0.35,-1.88) {$B_2 + M_2 \le 2k_A,\quad B_2 + 2M_2 \le 24$};
+    \end{scope}
+
+    % Right panel: Plot of exact quadratic Bent-Cone bound vs linear degree-2 Shor+RLT SDP bound
+    \begin{scope}[shift={(3.05,-1.35)}]
+      \node[font=\footnotesize] at (2.10,3.43) {(b) $d=2$ Bent Cone: exact bound vs.\ deg-$2$ SDP};
+      % Axes: x = eps in [0, 1] -> [0, 4.2]; y = sum q^2 / S^2 in [0.2, 1.0] -> [0, 2.8]
+      % Map: x(eps) = 4.2 * eps; y(val) = 3.5 * (val - 0.20)
+      \draw[rig arrow] (0,0) -- (4.55,0) node[right] {$\varepsilon$};
+      \draw[rig arrow] (0,0) -- (0,3.02);
+      \node[rotate=90, anchor=south] at (-0.78,1.48) {$\frac{1}{S^2}\sum q_u^2$};
+
+      % Grid ticks
+      \foreach \e/\xl in {0/0, 0.25/1.05, 0.5/2.10, 0.75/3.15, 1.0/4.20} {
+        \draw (\xl,0) -- (\xl,-0.07) node[below] {$\e$};
+      }
+      \foreach \v/\yl in {0.25/0.175, 0.50/1.05, 0.75/1.925, 1.00/2.80} {
+        \draw (0,\yl) -- (-0.07,\yl) node[left] {$\v$};
+        \draw[black!12, line width=.3pt] (0,\yl) -- (4.20,\yl);
+      }
+
+      % Shor+RLT SDP linear relaxation: 0.25 + 0.75*eps
+      \draw[dashed, line width=.85pt, black!75] (0,0.175) -- (4.20,2.80)
+        node[pos=0.56, above=2pt, sloped, black!85] {deg-$2$ SDP: $\tfrac{1}{4}+\tfrac{3}{4}\varepsilon$};
+
+      % Exact quadratic curve: 0.25 + 0.75*eps^2
+      \draw[line width=1.15pt, black] plot[domain=0:1, samples=45] ({4.2*\x}, {3.5*(0.25 + 0.75*\x*\x - 0.20)});
+      \node[anchor=west, fill=white, inner sep=1pt] at (2.12,0.44) {Exact ($K_6$): $\tfrac{1}{4}+\tfrac{3}{4}\varepsilon^2$};
+
+      % Mark maximum gap at eps = 0.5: SDP = 0.625 (y=1.4875), Exact = 0.4375 (y=0.83125)
+      \draw[<->, >=Stealth, line width=.6pt] (2.10,0.85) -- (2.10,1.47);
+      \node[anchor=west, fill=white, inner sep=1pt] at (2.18,1.16) {gap $\tfrac{3}{16}$};
+
+      % Mark eps = 0.125 SDP check point
+      \node[rig pt] at (0.525,0.216) {};
+      \node[rig ptopen] at (0.525,0.503) {};
+    \end{scope}
+  \end{tikzpicture}%
+}
+
+% Figure 3: Nonlinearity deficit (below bent 2^{2m-1} - 2^{m-1}) across even dimensions n = 12..20
+\newcommand{\FlatRigidityChartFigure}{%
+  \begin{tikzpicture}[font=\scriptsize]
+    % Axes: n in {12, 14, 16, 18, 20} -> x = 0.85, 2.75, 4.65, 6.55, 8.45
+    % y = nonlinearity drop below bent: 0..20 -> y = 0..3.60 (scale 0.18 cm per unit)
+    \draw[rig arrow] (0,0) -- (9.35,0) node[right] {dimension $n = 2m$};
+    \draw[rig arrow] (0,0) -- (0,3.88);
+    \node[anchor=south west] at (-0.10,3.92) {certified drop below bent ($2^{2m-1}-2^{m-1}-\nl(f)$)};
+
+    \foreach \n/\x in {12/0.85, 14/2.75, 16/4.65, 18/6.55, 20/8.45} {
+      \draw (\x,0) -- (\x,-0.07) node[below] {$n=\n$};
+      \draw[black!10, line width=.3pt] (\x,0) -- (\x,3.60);
+    }
+    \foreach \d in {4, 6, 8, 10, 12, 14, 16, 18} {
+      \pgfmathsetmacro{\yl}{0.18*\d}
+      \draw (0,\yl) -- (-0.07,\yl) node[left] {$-\d$};
+      \draw[black!10, line width=.3pt] (0,\yl) -- (8.85,\yl);
+    }
+
+    % Global -4 baseline (dotted)
+    \draw[dotted, line width=.85pt, black!70] (0.35,0.72) -- (8.85,0.72);
+
+    % Curve 1: (m+1)-flats & K6 subspace (m+2)-flats: n=12:-6, n=14:-6, n=16:-10, n=18:-12, n=20:-18
+    \draw[line width=1.15pt, black]
+      (0.85,1.08) -- (2.75,1.08) -- (4.65,1.80) -- (6.55,2.16) -- (8.45,3.24);
+    \foreach \x/\y in {0.85/1.08, 2.75/1.08, 4.65/1.80, 6.55/2.16, 8.45/3.24} {
+      \node[rig pt] at (\x,\y) {};
+    }
+
+    % Curve 2: All-rank non-subspace m-plateaued (m+2)-flats: n=16:-6, n=18:-8, n=20:-12
+    \draw[dashed, line width=.95pt, black!85]
+      (4.65,1.08) -- (6.55,1.44) -- (8.45,2.16);
+    \foreach \x/\y in {4.65/1.08, 6.55/1.44, 8.45/2.16} {
+      \node[rig ptopen] at (\x,\y) {};
+    }
+
+    % Curve 3: All-rank non-subspace m-plateaued (m+3)-flats: n=16:-4, n=18:-6, n=20:-8
+    \draw[dash dot, line width=.9pt, black!75]
+      (4.65,0.72) -- (6.55,1.08) -- (8.45,1.44);
+    \foreach \x/\y in {4.65/0.72, 6.55/1.08, 8.45/1.44} {
+      \node[draw=black, fill=black!30, minimum size=4pt, inner sep=0pt] at (\x,\y) {};
+    }
+
+    % Clean auto-sized 2x2 horizontal legend below the x-axis (TeX-measured, zero overflow)
+    \node[draw=black!55, fill=white, inner xsep=6pt, inner ysep=3pt, anchor=north] at (4.65,-0.52) {%
+      \scriptsize
+      \begin{tabular}{@{}l@{\hspace{14pt}}l@{}}
+        \tikz[baseline=-0.5ex]{\draw[line width=1.15pt, black] (0,0)--(0.52,0); \node[rig pt] at (0.26,0) {};}\;
+        $(m+1)$-flats \& $K_6$ subspace $(m+2)$-flats &
+        \tikz[baseline=-0.5ex]{\draw[dash dot, line width=.9pt, black!75] (0,0)--(0.52,0); \node[draw=black, fill=black!30, minimum size=4pt, inner sep=0pt] at (0.26,0) {};}\;
+        non-subspace $m$-plateaued $(m+3)$-flats (any rank) \\[2pt]
+        \tikz[baseline=-0.5ex]{\draw[dashed, line width=.95pt, black!85] (0,0)--(0.52,0); \node[rig ptopen] at (0.26,0) {};}\;
+        non-subspace $m$-plateaued $(m+2)$-flats (any rank) &
+        \tikz[baseline=-0.5ex]{\draw[dotted, line width=.85pt, black!70] (0,0)--(0.52,0);}\;
+        global balanced ceiling ($-4$)
+      \end{tabular}%
+    };
+
+    % Clean n=12 Dobbertin callout in empty upper-left quadrant
+    \draw[rig arrow] (1.35,2.40) -- (0.87,1.16);
+    \node[anchor=west, draw=black!55, fill=white, inner sep=2.5pt, align=left] at (1.35,2.50)
+      {$n=12$: $\nl(f)\le 2010$ ($-6$)\\[-1pt]on $7$-flats, subspace $8$-flats, $|S_{64}|\le 4$};
+  \end{tikzpicture}%
+}
+
+% Figure 4: Geometric case split closing the d=3 Bent Cone for all bent b on F_2^6
+\newcommand{\DThreeBentConeGeometryFigure}{%
+  \begin{tikzpicture}[font=\scriptsize]
+    % Left: Case 1 (Non-flat top-3 triangle; u4 drawn strictly OUTSIDE B_+)
+    \begin{scope}[shift={(-3.95,0)}]
+      \node[font=\footnotesize] at (0.05,1.65) {(a) Case 1: non-flat top-$3$ triangle};
+      \draw[black!75, rounded corners=4pt, fill=black!4] (-2.05,-1.12) rectangle (0.95,1.28);
+      \node[anchor=north east] at (0.88,1.21) {$B_+ = b^{-1}(0)$};
+
+      \node[rig pt, label=below left:{$u_1$}] (u1) at (-1.35,-0.58) {};
+      \node[rig pt, label=below right:{$u_2$}] (u2) at (0.35,-0.58) {};
+      \node[rig pt, label=above left:{$u_3$}] (u3) at (-0.95,0.48) {};
+      \node[rig ptopen, label=above:{$u_4 \notin B_+$}] (u4) at (1.62,0.48) {};
+
+      \draw[rig active] (u1) -- (u2) -- (u3) -- cycle;
+      \draw[dashed, black!60] (u2) -- (u4) -- (u3);
+    \end{scope}
+
+    % Right: Case 2 (Flat top-3 -> 2-flat F -> two 3-flats H1, H2 -> 4-flat Poisson triangle)
+    \begin{scope}[shift={(3.05,0)}]
+      \node[font=\footnotesize] at (0,1.65) {(b) Case 2: flat top-$3$ and two-$3$-flat Poisson lock};
+      \draw[black!75, rounded corners=4pt, fill=black!4] (-3.15,-1.12) rectangle (3.15,1.28);
+      \node[anchor=north east] at (3.07,1.21) {$B_+ \subset \F^6$};
+
+      % Central 2-flat F = {u1, u2, u3, u4} with interior labels (zero border collisions)
+      \draw[black!85, fill=black!12, line width=.75pt] (-1.05,-0.52) rectangle (1.05,0.52);
+      \node[rig pt, label={[inner sep=1.2pt]above right:{$u_1$}}] (f1) at (-0.82,-0.32) {};
+      \node[rig pt, label={[inner sep=1.5pt]left:{$u_2$}}]  (f2) at (0.82,-0.32) {};
+      \node[rig pt, label={[inner sep=1.5pt]right:{$u_3$}}] (f3) at (-0.82,0.32) {};
+      \node[rig pt, label={[inner sep=1.5pt]left:{$u_4$}}]  (f4) at (0.82,0.32) {};
+      \node at (0,0) {$F$};
+
+      % Two 3-flat wings H1 = F U (xs + V_F) and H2 = F U (ys + V_F)
+      \draw[black!70, dashed] (-2.80,-0.68) rectangle (-1.42,0.68);
+      \node at (-2.11,0.42) {$x_*\!\oplus V_F$};
+      \node[rig pt, label=below:{$x_*$}] (xs) at (-2.11,-0.22) {};
+
+      \draw[black!70, dashed] (1.42,-0.68) rectangle (2.80,0.68);
+      \node at (2.11,0.42) {$y_*\!\oplus V_F$};
+      \node[rig pt, label=below:{$y_*$}] (ys) at (2.11,-0.22) {};
+
+      % Forced non-flat triangle {u1, xs, ys}
+      \draw[rig active] (f1) -- (xs);
+      \draw[rig active, bend right=12] (f1) to (ys);
+      \draw[rig active, bend right=22] (xs) to (ys);
+    \end{scope}
+  \end{tikzpicture}%
+}

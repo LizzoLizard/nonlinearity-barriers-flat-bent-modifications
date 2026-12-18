@@ -1,0 +1,44 @@
+name = "flat_bent_rigidity"
+version = "1.0.0"
+srcDir = "lean"
+defaultTargets = [
+  "ChallengeDefs",
+  "Challenge",
+  "FlatBentRigidity",
+  "GeneralRigidityExtensions",
+  "D3AndPlateauedRigidity",
+  "D3BentConeOneThird",
+  "D3BentConeComplete",
+  "AllDPlateauedRigidity",
+  "Solution"
+]
+description = "Lean 4.15.0 formalization of Nonlinearity Barriers for Flat Modifications of Bent Functions (flat rigidity, K_6 Box-Walsh inequality, all-d non-subspace m-plateaued rigidity, and complete d=3 Bent Cone)."
+keywords = ["math", "boolean-functions", "bent-functions", "cryptography", "formal-verification"]
+license = "MIT"
+
+[[lean_lib]]
+name = "ChallengeDefs"
+
+[[lean_lib]]
+name = "Challenge"
+
+[[lean_lib]]
+name = "FlatBentRigidity"
+
+[[lean_lib]]
+name = "GeneralRigidityExtensions"
+
+[[lean_lib]]
+name = "D3AndPlateauedRigidity"
+
+[[lean_lib]]
+name = "D3BentConeOneThird"
+
+[[lean_lib]]
+name = "D3BentConeComplete"
+
+[[lean_lib]]
+name = "AllDPlateauedRigidity"
+
+[[lean_lib]]
+name = "Solution"

@@ -1,0 +1,411 @@
+\documentclass[11pt]{article}
+\input{preamble}
+\input{figures}
+
+\hypersetup{
+  pdftitle={Nonlinearity Barriers for Flat Modifications of Bent Functions},
+  pdfauthor={Daniel Ayomide Shittu}
+}
+
+\title{Nonlinearity Barriers for Flat Modifications of Bent Functions}
+\author{Daniel Ayomide Shittu\\Rowan University}
+\date{Preprint $\cdot$ Version 1.0.0}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+Dobbertin's 1994 conjecture predicts that the maximum nonlinearity of a balanced Boolean function in $2m$ variables is achieved by modifying a normal bent function on an affine $m$-flat. Recent work established the global upper bound $\nlbal(2m) \le 2^{2m-1} - 2^{m-1} - 4$ for all $m \ge 4$, settling $n = 8$ and $n = 10$. Pushing past the $-4$ barrier in higher even dimensions requires structural control over balanced modifications supported on larger affine flats without normality or Maiorana--McFarland assumptions.
+
+We establish an affine-invariant rigidity theory for balanced functions $f : \F^{2m} \to \F$ agreeing with an arbitrary bent function $b$ outside an affine $(m+d)$-flat $A$. First, we prove exact Dobbertin rigidity on all $m$-flats, the sharp exponential gap $(2^m - 1)\Delta^2 \ge 2^{2m}$ on all $(m+1)$-flats (yielding $\nl(f) \le 2010$ at $n = 12$ and $-6$ for all $m \ge 6$), and a general $(m+d)$-flat barrier up to $d < m/3$. Second, we give a zero-enumeration algebraic proof of the exact $d = 2$ Box-Walsh inequality $\sum_{a \in \F^4} W_p(a)^2 \le 192 M^2 + 12\Delta^2$ across all $32{,}768$ sign orthants via a closed-form degree rule on $K_6$; this bound strictly improves the degree-$2$ Shor+RLT semidefinite relaxation and upgrades every subspace $(m+2)$-flat to exact parity with $(m+1)$-flats, giving $\nl(f) \le 2010$ on all subspace $8$-flats at $n = 12$. Third, we remove the subspace hypothesis entirely: for every $d \ge 1$ and arbitrary support rank, any $m$-plateaued restriction $b|_A$ satisfies a uniform $\bmod\,4$ sign-sum congruence and quadratic $L_1$ majorization, yielding $-6$ for all $m \ge 8$ ($d = 2$) and $m \ge 9$ ($d = 3$), together with unconditional $\nl(f) \le 2010$ on all non-subspace $8$-flats at $n = 12$ with $|S_{64}(b,A)| \le 4$. Finally, we develop the general-$d$ Bent-Cone theory and close the $d = 3$ Bent-Cone inequality $8\sum_{u \in B_+} q_u^2 \le S^2 + 7E^2$ unconditionally for every bent function $b : \F^6 \to \F$ of arbitrary algebraic degree and every $E \ge 0$.
+
+Every theorem is formalized from first principles in six standalone Lean~4.15.0 files ($27{,}911$ lines, zero Mathlib, zero external imports, zero \code{sorry}, zero \code{native\_decide}, and standard kernel axioms only).
+\end{abstract}
+
+\section{Introduction}\label{sec:intro}
+Let $f : \F^n \to \F$ be a Boolean function, with Walsh--Hadamard transform
+\[
+  W_f(a) \;=\; \sum_{x \in \F^n} (-1)^{f(x) \oplus a \cdot x} \qquad (a \in \F^n)
+\]
+and nonlinearity $\nl(f) = 2^{n-1} - \frac{1}{2}\max_{a \in \F^n} |W_f(a)|$. Write $\nlbal(n)$ for the maximum nonlinearity of a balanced Boolean function ($W_f(0) = 0$) in $n$ variables.
+
+In even dimension $n = 2m$, a bent function $b : \F^{2m} \to \F$ satisfies $|W_b(a)| = 2^m$ for all $a \in \F^{2m}$, attaining the covering-radius ceiling $\nl(b) = 2^{2m-1} - 2^{m-1}$, but is never balanced. Since $4 \mid W_f(a)$ for every balanced function on $n \ge 2$ variables, the elementary upper bound is $\nlbal(2m) \le 2^{2m-1} - 2^{m-1} - 2$. By modifying a normal bent function on an affine $m$-flat via an optimal balanced $m$-variable function, Dobbertin~\cite{Dobbertin1994} constructed balanced functions attaining $2^{2m-1} - 2^m + \nlbal(m)$ and conjectured that this recursive bound is exact:
+\[
+  \nlbal(2m) \;=\; 2^{2m-1} - 2^m + \nlbal(m) \qquad (m \ge 2).
+\]
+For $m = 2, 3$ this gives $\nlbal(4) = 4$ and $\nlbal(6) = 26$. Recently, Yuan et al.~\cite{Yuan2026}, Lou, Xu, and Wang~\cite{LouXuWang2026}, Xu and Wang~\cite{XuWang2026}, and the author~\cite{ShittuEven2026} established the global upper bound $\nlbal(2m) \le 2^{2m-1} - 2^{m-1} - 4$ for all $m \ge 4$, settling Dobbertin's conjecture at $n = 8$ ($\nlbal(8) = 116$) and $n = 10$ ($\nlbal(10) = 492$). At $n = 12$, however, the global $-4$ bound leaves a gap between Dobbertin's conjectured value $\nlbal(12) = 2010$ (a drop of $6$ below bent) and the ceiling $2012$.
+
+A natural structural problem is to determine when a balanced function $f$ obtained by modifying an \emph{arbitrary} bent function $b : \F^{2m} \to \F$ on an affine $(m+d)$-flat $A \subset \F^{2m}$ is forced to incur a nonlinearity drop strictly exceeding $4$, and in particular when it must obey Dobbertin's conjectured bound $\nl(f) \le 2010$ at $n = 12$. Previous flat-modification arguments typically assume that $b$ is normal (constant on an $m$-flat) or belongs to the Maiorana--McFarland class, or that $f$ is at minimal Hamming distance $2^{m-1}$ from $b$.
+
+In this paper we drop all three restrictions. Every theorem holds for an arbitrary bent function $b : \F^{2m} \to \F$, an arbitrary affine $(m+d)$-flat $A \subset \F^{2m}$, and an arbitrary balanced modification $f$ agreeing with $b$ outside $A$. Writing $\Delta = \max_{a \in \F^{2m}} |W_f(a)| - 2^m$, our main results fall into four parts (Figure~\ref{fig:arch}):
+\begin{enumerate}
+  \item \emph{Universal flat rigidity} (Section~\ref{sec:flat}): exact Dobbertin rigidity on all $m$-flats ($d = 0$), the sharp exponential gap $(2^m - 1)\Delta^2 \ge 2^{2m}$ on all $(m+1)$-flats ($d = 1$), and a general $(m+d)$-flat barrier yielding exponential drops whenever $3d + 2r + 2 \le m$.
+  \item \emph{The $K_6$ degree rule and exact $d = 2$ Box-Walsh inequality} (Section~\ref{sec:k6}): a pure algebraic proof of $\sum_{a \in \F^4} W_p(a)^2 \le 192M^2 + 12\Delta^2$ for balanced $p : \F^4 \to [-M, M]$ with $|W_p(a)| \le 4M + \Delta$ ($2\Delta \le M$). This bound strictly outperforms the degree-$2$ Shor+RLT semidefinite relaxation and upgrades all subspace $(m+2)$-flats to exact parity with $(m+1)$-flats, yielding $\nl(f) \le 2010$ on all subspace $8$-flats at $n = 12$.
+  \item \emph{Non-subspace, arbitrary-rank $m$-plateaued rigidity} (Section~\ref{sec:plateaued}): a uniform $\bmod\,4$ sign-sum congruence and closed-form quadratic $L_1$ majorization for any $m$-plateaued restriction $b|_A$ of arbitrary support rank, removing the subspace hypothesis for all $d \ge 1$, together with unconditional non-subspace $|S_{2^m}(b,A)| \le 4$ rigidity ($\nl(f) \le 2010$ at $n = 12$).
+  \item \emph{Universal Bent-Cone theory and unconditional $d = 3$ closure} (Section~\ref{sec:cone}): general-$d$ pointwise, pair, $k$-flat, and $d$-flat perturbation bounds, complete closure at $d = 2$, and unconditional closure of the $d = 3$ Bent-Cone inequality $8\sum_{u \in B_+} q_u^2 \le S^2 + 7E^2$ for every bent function $b : \F^6 \to \F$ of arbitrary algebraic degree (zero Rothaus classification) and every $E \ge 0$.
+\end{enumerate}
+
+All proofs are purely algebraic and completely self-contained; their Lean~4.15.0 formalizations are catalogued in Appendix~\ref{app:lean}.
+
+\begin{center}
+\begin{minipage}{\linewidth}
+\centering
+\RigidityArchitectureFigure
+\captionof{figure}{Logical dependencies across the four main components of the paper. All results are proved without normality, Maiorana--McFarland, or minimal-distance assumptions.}
+\label{fig:arch}
+\end{minipage}
+\end{center}
+
+\section{Preliminaries and Coordinate Reduction}\label{sec:prelim}
+Let $b : \F^{2m} \to \F$ be a bent function with $W_b(a) = 2^m s_b(a)$, $s_b(a) \in \{-1, 1\}$. Let $A \subset \F^{2m}$ be an affine $(m+d)$-flat ($0 \le d < m$), and let $f : \F^{2m} \to \F$ be a balanced Boolean function agreeing with $b$ on $\F^{2m} \setminus A$.
+
+Because bentness, balancedness, and the Walsh spectrum magnitude multiset are invariant under invertible affine transformations $T \in \mathrm{AGL}(2m, 2)$, we may apply an affine equivalence transporting $A$ to the coordinate flat
+\[
+  A_0 \;=\; \{(0, v) \in \F^{m-d} \times \F^{m+d}\}.
+\]
+Define the modification difference $g : \F^{m+d} \to \{-2, 0, 2\}$ on $A_0$ by
+\[
+  g(v) \;=\; (-1)^{f(0,v)} - (-1)^{b(0,v)},
+\]
+or equivalently the signed indicator $h(v) = \frac{1}{2}\bigl((-1)^{f(0,v)} - (-1)^{b(0,v)}\bigr) \in \{-1, 0, 1\}$, and write $\beta(v) = b(0,v)$ for the restriction of $b$ to $A_0$. For any frequency $(c, a) \in \F^{m-d} \times \F^{m+d}$,
+\begin{equation}\label{eq:walsh-mod}
+  W_f(c, a) \;=\; W_b(c, a) + W_g(a) \;=\; 2^m s_b(c, a) + 2 W_h(a).
+\end{equation}
+Crucially, $W_g(a) = 2 W_h(a)$ depends only on $a \in \F^{m+d}$ and is independent of $c \in \F^{m-d}$.
+
+For each $a \in \F^{m+d}$, summing $W_b(c, a)$ over all $c \in \F^{m-d}$ yields the Poisson summation identity
+\begin{equation}\label{eq:poisson}
+  \sum_{c \in \F^{m-d}} s_b(c, a) \;=\; 2^{-d} W_\beta(a).
+\end{equation}
+In particular, if $|W_\beta(a)| < 2^m$, then the signs $s_b(c, a)$ take \emph{both} values $+1$ and $-1$ as $c$ varies over $\F^{m-d}$. By~\eqref{eq:walsh-mod}, the upper bound $|W_f(c, a)| \le 2^m + \Delta$ for all $c$ immediately forces:
+\begin{itemize}
+  \item $|W_g(a)| \le \Delta$ whenever $|W_\beta(a)| < 2^m$ (a \emph{mixed} frequency);
+  \item $-2^m - \Delta \le 2^m \sigma + W_g(a) \le 2^m + \Delta$ whenever $W_\beta(a) = \sigma 2^m$ ($\sigma \in \{-1, 1\}$), which allows $W_g(a)$ to point opposite to $\sigma$ with magnitude up to $2^{m+1} + \Delta$.
+\end{itemize}
+Define the \emph{extremal frequency set}
+\[
+  S_{2^m}(b, A) \;=\; \bigl\{a \in \F^{m+d} : |W_\beta(a)| = 2^m\bigr\}.
+\]
+Because $W_\beta$ obeys Parseval's identity $\sum_{a \in \F^{m+d}} W_\beta(a)^2 = 2^{2(m+d)}$, we always have $|S_{2^m}(b, A)| \le 2^{2d}$, with equality if and only if $\beta = b|_A$ is \emph{$m$-plateaued} (i.e., $W_\beta(a) \in \{0, \pm 2^m\}$ for all $a \in \F^{m+d}$). Furthermore, balancedness of $f$ gives $W_g(0) = -W_b(0) = \mp 2^m$, so if $\Delta < 2^m$ then $0 \in S_{2^m}(b, A)$ automatically.
+
+\section{Universal Flat Rigidity Hierarchy}\label{sec:flat}
+Evaluating~\eqref{eq:walsh-mod} against Parseval's identity on $A_0$ yields a clean rigidity ladder as $d$ grows from $0$ upward.
+
+\begin{theorem}[Exact $m$-flat rigidity]\label{thm:m-flat}
+Let $m \ge 2$, let $b : \F^{2m} \to \F$ be any bent function, let $A \subset \F^{2m}$ be any affine $m$-flat, and let $f : \F^{2m} \to \F$ be any balanced function agreeing with $b$ outside $A$. Then either $\max_a |W_f(a)| \ge 2^{m+1}$, or else $b|_A$ is constant, $f|_A$ is balanced, and
+\[
+  \max_{a \in \F^{2m}} |W_f(a)| \;\ge\; 2^m + \max_{\bar{a} \in \F^m} |W_{f|_A}(\bar{a})|.
+\]
+\end{theorem}
+
+\begin{proof}[Proof outline]
+For $d = 0$, $S_{2^m}(b, A)$ has size at most $1$. If $\Delta < 2^m$, balancedness forces $0 \in S_{2^m}(b, A)$, so $|W_\beta(0)| = 2^m$ and hence $\beta = b|_A$ is constant. Since $W_f(0) = 0$ and $|W_b(0)| = 2^m$, $f|_A$ must be balanced. For every nonzero $\bar{a} \in \F^m$, $W_\beta(\bar{a}) = 0 < 2^m$, so $\bar{a}$ is mixed and~\eqref{eq:walsh-mod} yields $\Delta \ge |W_g(\bar{a})| = |W_{f|_A}(\bar{a})|$.
+\end{proof}
+
+\begin{theorem}[Sharp $(m+1)$-flat exponential gap]\label{thm:m1-flat}
+Let $m \ge 3$, let $b : \F^{2m} \to \F$ be any bent function, let $A \subset \F^{2m}$ be any affine $(m+1)$-flat, and let $f : \F^{2m} \to \F$ be any balanced function agreeing with $b$ outside $A$. Writing $\Delta = \max_a |W_f(a)| - 2^m$, we have
+\[
+  (2^m - 1)\Delta^2 \;\ge\; 2^{2m}.
+\]
+In particular, $\Delta > 2^{m/2}$, yielding $\nl(f) \le 2010$ at $n = 12$, $\nl(f) \le 8122$ at $n = 14$, $\nl(f) \le 32630$ at $n = 16$, $\nl(f) \le 130804$ at $n = 18$, $\nl(f) \le 523758$ at $n = 20$, and $\nl(f) \le 2^{2m-1} - 2^{m-1} - 6$ for all $m \ge 6$.
+\end{theorem}
+
+\begin{proof}[Proof outline]
+For $d = 1$, $|S_{2^m}(b, A)| \le 4$. When $W_g(0) = -2^m$ (normalizing $W_b(0) = +2^m$), the signed perturbation $h \in \{-1, 0, 1\}$ has $\sum h(v) = -2^{m-1}$ and $h(v) \in \{0, -1\}$ whenever $\beta(v) = 0$, $h(v) \in \{0, +1\}$ whenever $\beta(v) = 1$, so $\sum h(v)^2 = \sum |h(v)|$. Using $W_\beta(a) = \pm 2^m$ on the at most three nonzero frequencies in $S_{2^m}(b,A)$ together with the pointwise bound $|W_g(a)| \le \Delta$ on all remaining $2^{m+1} - 4$ frequencies, the Parseval energy identity $\sum_{a} W_g(a)^2 = 2^{m+1} \sum_v g(v)^2$ collapses after eliminating the extremal frequencies to $(2^m - 1)\Delta^2 \ge 2^{2m}$. Since $4 \mid W_f(a)$ for balanced $f$, $\Delta$ is a multiple of $4$, immediately forcing $\Delta \ge 12$ at $m = 6$ ($\nl(f) \le 2016 - 6 = 2010$).
+\end{proof}
+
+Extending the same Parseval accounting to arbitrary $0 \le d < m$ gives a baseline barrier for all flats of dimension up to $\frac{4}{3}m$:
+
+\begin{theorem}[General $(m+d)$-flat barrier]\label{thm:md-flat}
+Let $m \ge 2$, $0 \le d < m$, and let $f$ be a balanced modification of any bent $b : \F^{2m} \to \F$ on an affine $(m+d)$-flat $A$. Then
+\[
+  (2^{2d+2} - 2)(2^{m+d} - 1)\Delta^2 \;\ge\; 2^{2m}.
+\]
+Consequently, whenever $m \ge 3$, $r \ge 2$, and $3d + 2r + 2 \le m$, we have $\nl(f) \le 2^{2m-1} - 2^{m-1} - (2^{r-1} + 2)$.
+\end{theorem}
+
+\section{The $K_6$ Degree Rule and the Exact $d = 2$ Box-Walsh Inequality}\label{sec:k6}
+Theorem~\ref{thm:md-flat} loses a factor of $2^{3d}$ in the denominator because it bounds the extremal frequencies in $S_{2^m}(b,A)$ individually rather than exploiting their joint Fourier structure. When $d = 2$ and $\supp(W_\beta)$ lies inside a $4$-dimensional subspace $U \subset \F^{m+2}$ (a \emph{subspace $(m+2)$-flat}), averaging $g$ along $U^\perp$ reduces the extremal energy to a $4$-variable integer-valued function $p : \F^4 \to [-M, M]$ with $\sum_{u \in \F^4} p(u) = 0$ and $|W_p(a)| \le 4M + \Delta$.
+
+We first establish the sharp $L_1$ Walsh bound on $\F^4$ without enumerating the $12{,}870$ balanced Boolean functions or $32{,}768$ sign orthants.
+
+\begin{theorem}[Exact $d = 2$ $L_1$ Walsh bound]\label{thm:n4-l1}
+For every $M \ge 0$ and every $p : \F^4 \to \Z$ with $\sum_{u \in \F^4} p(u) = 0$ and $|p(u)| \le M$ for all $u \in \F^4$,
+\[
+  \sum_{a \in \F^4} |W_p(a)| \;\le\; 48 M.
+\]
+\end{theorem}
+
+\begin{proof}[Proof outline]
+For any $s : \F^4 \to \{-1, 1\}$ with $s(0) = 1$, maximizing $\sum_a s(a) W_p(a) = \sum_u p(u) W_s(u)$ over balanced $p : \F^4 \to [-M, M]$ assigns $+M$ to the eight largest entries of $W_s$ and $-M$ to the eight smallest, yielding $M \sum_u |W_s(u) - \mu|$ for a median $\mu$ of $W_s$. Every $4$-variable weight-$4$ subset admits a nonzero Walsh value of magnitude $8$, forcing this median-centered $L_1$ sum to be at most $48$ across all $32{,}768$ choices of $s$.
+\end{proof}
+
+To achieve exact Dobbertin parity ($\nl \le 2010$ at $n = 12$) on subspace $(m+2)$-flats, however, the $L_1$ bound alone is insufficient; one needs the exact quadratic $L_2$ Box-Walsh ceiling.
+
+\begin{theorem}[Exact $d = 2$ Box-Walsh inequality]\label{thm:box-walsh}
+Let $M \ge 0$ and $0 \le \Delta \le M/2$. For every $p : \F^4 \to \Z$ with $\sum_{u \in \F^4} p(u) = 0$, $|p(u)| \le M$ for all $u \in \F^4$, and $|W_p(a)| \le 4M + \Delta$ for all $a \in \F^4$,
+\[
+  \sum_{a \in \F^4} W_p(a)^2 \;\le\; 192 M^2 + 12\Delta^2.
+\]
+\end{theorem}
+
+\begin{proof}[Proof architecture]
+Fix the signs $s(a) = \operatorname{sgn}(W_p(a))$ on $\F^4 \setminus \{0\}$ with $s(0) = 1$, and let $y_a = s(a) W_p(a) \in [0, 4M + \Delta]$. We split all $32{,}768$ sign patterns into two algebraic cases according to the dual Walsh transform $W_s(u) = \sum_{a \in \F^4} s(a)(-1)^{a \cdot u}$:
+\begin{enumerate}
+  \item \emph{Case 1 (non-extremal sign patterns):} If there exists $u_0 \in \F^4$ with $W_s(u_0) \le -8$ or $W_s(u_0) \ge 10$, then at most three nonzero frequencies disagree with the majority sign at $u_0$. Pairing the dual identity with $p(u_0) \in [-M, M]$ gives $\sum_a y_a \le 40M + 6\Delta$, whence
+  \[
+    \sum_a y_a^2 \;\le\; (4M + \Delta)(40M + 6\Delta) \;\le\; 192M^2 + 12\Delta^2
+  \]
+  for all $2\Delta \le M$.
+  \item \emph{Case 2 (bent and $1$-bit-flipped bent sign patterns):} Since $4 \mid (W_s(u) - W_s(0))$, the remaining sign patterns have either $W_s(u) \in \{\pm 4\}$ everywhere ($s$ is bent) or $|W_s(u)| \in \{2, 6\}$ everywhere (a $1$-bit flip of a bent function; the case $W_s \in \{-4, 0, 4, 8\}$ hitting $+8$ reduces to the bent case via $p \mapsto -p$). Let $V_6 = \{u : W_s(u) = -4\}$ (bent) or $\{u : W_s(u) = -6\}$ ($1$-bit flip). In both subcases $|V_6| = 6$, and no hyperplane contains $V_6$. Every frequency $a \neq 0$ with column sum $2$ on $V_6$ injects into the edge set $E(K_6)$ of the complete graph on $V_6$ (a bijection in the bent case, and $K_6 \setminus \{e_0\}$ in the $1$-bit flip case, where the unique column-sum-$6$ frequency is already dominated by $3(4M - \Delta) \ge 4M + \Delta$).
+
+  Let $A = \{a : y_a > 4M - \Delta\}$ be the set of active edges in $K_6$, of size $k_A = |A|$. Combining the $2$-piece convex upper envelope on $[0, 4M+\Delta]$ with the baseline sum, the vertex degree equations at each $v \in V_6$, and the $3$-star inequalities via the closed-form degree rule shown in Figure~\ref{fig:k6}(a)---weight $0$ if $\deg_A(v) \le 2$, weight $1/2$ on the unique active $3$-star if $\deg_A(v) = 3$, and weight $1/2$ on the full vertex equation if $\deg_A(v) \ge 4$---yields integer counts $B_2, M_2$ satisfying $B_2 + M_2 \le 2k_A$ and $B_2 + 2M_2 \le 24$. Substituting into the envelope gives
+  \begin{align*}
+    2\sum_a y_a^2 - 2(192M^2 + 12\Delta^2)
+    &\;\le\; (B_2 + M_2 - 2k_A)\bigl(16M^2 - \Delta^2\bigr) \\
+    &\qquad +\; (B_2 + 2M_2 - 24)\bigl(4M\Delta + \Delta^2\bigr) \;\le\; 0,
+  \end{align*}
+  valid throughout $3\Delta \le 4M$ (hence for all $2\Delta \le M$).\qedhere
+\end{enumerate}
+\end{proof}
+
+\begin{remark}[Strict separation from degree-$2$ semidefinite relaxations]
+On the $10$-variable $d = 2$ Bent Cone (Section~\ref{sec:cone}), the full degree-$2$ Shor PSD + RLT relaxation evaluates to the linear bound $\frac{1}{4} + \frac{3}{4}\varepsilon$ (with strictly positive definite Gram matrix $Q \succ 0$, $\lambda_{\min} \approx 0.0107$; e.g., $13.4789 > 12.1875$ in scaled units at $\varepsilon = 1/8$). Figure~\ref{fig:k6}(b) displays the gap between the linear degree-$2$ SDP ceiling and the exact quadratic bound $\frac{1}{4} + \frac{3}{4}\varepsilon^2$ proved by Theorem~\ref{thm:box-walsh}. No degree-$2$ sum-of-squares proof can recover the sharp quadratic constant; the graph-theoretic $K_6$ case split is genuinely necessary.
+\end{remark}
+
+\begin{center}
+\begin{minipage}{\linewidth}
+\centering
+\KSixDegreeRuleFigure
+\captionof{figure}{(a) Active-edge degree rule on $K_6(V_6)$ used in Case~2 of Theorem~\ref{thm:box-walsh}. (b) Comparison of the exact quadratic bound $\frac{1}{4}+\frac{3}{4}\varepsilon^2$ against the linear degree-$2$ Shor+RLT SDP bound $\frac{1}{4}+\frac{3}{4}\varepsilon$ on the $d=2$ Bent Cone.}
+\label{fig:k6}
+\end{minipage}
+\end{center}
+
+Substituting Theorem~\ref{thm:box-walsh} into the Parseval decomposition on a subspace $(m+2)$-flat eliminates the $d = 2$ loss completely:
+
+\begin{corollary}[Sharp subspace $(m+2)$-flat rigidity]\label{cor:m2-sharp}
+Let $m \ge 6$, let $b : \F^{2m} \to \F$ be any bent function, let $A \subset \F^{2m}$ be any affine $(m+2)$-flat such that $\supp(W_{b|_A})$ lies in a $4$-dimensional subspace, and let $f$ be any balanced modification of $b$ on $A$. Then
+\[
+  (2^m - 1)\Delta^2 \;\ge\; 2^{2m}.
+\]
+In particular, $\nl(f) \le 2010$ on every subspace $8$-flat at $n = 12$, matching Theorem~\ref{thm:m1-flat} across all dimensions $n \ge 12$ ($\nl \le 32630$ at $n = 16$, $130804$ at $n = 18$, $523758$ at $n = 20$, and $-6$ for all $m \ge 6$).
+\end{corollary}
+
+\section{Non-Subspace, Arbitrary-Rank $m$-Plateaued Rigidity}\label{sec:plateaued}
+When $b|_A$ is $m$-plateaued on an $(m+d)$-flat $A$, its Walsh support $S = \supp(W_\beta) \subset \F^{m+d}$ has cardinality $2^{2d}$, but for $d \ge 2$ it need not be an affine subspace---its linear span can have any rank $r \in \{2d, 2d+1, \dots, m+d\}$. Remarkably, the subspace hypothesis can be removed completely for every $d \ge 1$.
+
+\begin{theorem}[Uniform $\bmod\,4$ sign-sum congruence and all-rank $L_1$ bound]\label{thm:alld-plat}
+Let $d \ge 1$, $m > d$, and let $\beta : \F^{m+d} \to \F$ be any $m$-plateaued function with $W_\beta(0) = 2^m$ and support $S = \supp(W_\beta)$ of arbitrary rank.
+\begin{enumerate}
+  \item For every sign assignment $s : S \to \{-1, 1\}$, the Fourier sum $G_s(x) = \sum_{a \in S} s(a)(-1)^{a \cdot x}$ satisfies either $G_s(x) \equiv 0 \pmod 4$ for all $x \in \F^{m+d}$ or $G_s(x) \equiv 2 \pmod 4$ for all $x \in \F^{m+d}$.
+  \item For every $M \ge 0$ and every balanced $p : \F^{m+d} \to \Z$ with $|p(x)| \le M$,
+  \[
+    \sum_{a \in S \setminus \{0\}} |W_p(a)| \;\le\; (2^{2d} - 2) 2^m M.
+  \]
+  \item Consequently, for every bent function $b : \F^{2m} \to \F$, every affine $(m+d)$-flat $A$ on which $b|_A$ is $m$-plateaued, and every balanced modification $f$ of $b$ on $A$,
+  \begin{equation}\label{eq:alld-gap}
+    2 \cdot 2^{2m} \;\le\; (2^{2d} - 2) 2^m \Delta \;+\; (2^{m+d} - 2^{2d})\Delta^2.
+  \end{equation}
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}[Proof outline]
+By Walsh inversion of $W_\beta \in \{0, \pm 2^m\}$, every $x \in \F^{m+d}$ satisfies
+\[
+  2^m \sum_{a \in S} \sigma_\beta(a)(-1)^{a \cdot x} \;=\; 2^{m+d}(-1)^{\beta(x)},
+\]
+so $G_{\sigma_\beta}(x) = 2^d(-1)^{\beta(x)} \equiv 0 \pmod 2$. Flipping any sign $s(a)$ shifts $G_s(x)$ by $\pm 2$, changing the residue modulo~$4$ uniformly across all $x$; hence $G_s(x) \bmod 4$ is constant in $x$ (part~1). Writing $t(x) = G_s(x) - s(0)$ and applying the closed-form quadratic majorizations
+\begin{align*}
+  4\bigl(|t| + |t - 4|\bigr) &\;\le\; t^2 - 4t + 16 && (t \in 4\Z), \\
+  4\bigl(|t + 2| + |t - 2|\bigr) &\;\le\; t^2 + 12 && (t \in 4\Z + 2),
+\end{align*}
+together with Parseval $\sum_x G_s(x)^2 = 2^{m+d} |S| = 2^{m+3d}$, produces part~2. Substituting part~2 into the Parseval balance on $A$ yields~\eqref{eq:alld-gap}.
+\end{proof}
+
+In particular, Theorem~\ref{thm:alld-plat} gives $\nl(f) \le 2^{2m-1} - 2^{m-1} - 6$ for every arbitrary-rank $m$-plateaued $(m+2)$-flat whenever $m \ge 8$ ($n \ge 16$; $\nl \le 32634$ at $n = 16$, $523764$ at $n = 20$), and for every arbitrary-rank $m$-plateaued $(m+3)$-flat whenever $m \ge 9$ ($n \ge 18$; $\nl \le 32636$ at $n = 16$, $130810$ at $n = 18$, $523768$ at $n = 20$)---dropping the $-6$ threshold for $d = 3$ by $16$ dimensions relative to Theorem~\ref{thm:md-flat} (Figure~\ref{fig:chart}).
+
+For non-plateaued restrictions on $(m+2)$-flats with few extremal frequencies, direct $h$-Parseval and $4$-coset pair inequalities also yield Dobbertin's exact bound at $n = 12$ without any subspace or plateauedness hypothesis:
+
+\begin{theorem}[Non-subspace $|S_{2^m}| \le 4$ rigidity]\label{thm:k-le-4}
+Let $b : \F^{2m} \to \F$ be any bent function, $A \subset \F^{2m}$ any affine $(m+2)$-flat with $|S_{2^m}(b,A)| \le 4$, and $f$ any balanced modification of $b$ on $A$. Then $\nl(f) \le 2010$ at $n = 12$, and $\nl(f) \le 2^{2m-1} - 2^{m-1} - 6$ for all $m \ge 7$.
+\end{theorem}
+
+\begin{center}
+\begin{minipage}{\linewidth}
+\centering
+\FlatRigidityChartFigure
+\captionof{figure}{Certified nonlinearity drops below the bent ceiling $2^{2m-1}-2^{m-1}$ across even dimensions $n = 12, \dots, 20$ for $(m+1)$-flats, $K_6$ subspace $(m+2)$-flats, and arbitrary-rank non-subspace $m$-plateaued $(m+2)$- and $(m+3)$-flats.}
+\label{fig:chart}
+\end{minipage}
+\end{center}
+
+\section{Universal Bent-Cone Theory and Closure of the $d = 3$ Bent Cone}\label{sec:cone}
+Isolating the extremal-orthant structure of Theorem~\ref{thm:box-walsh} leads to a clean geometric optimization problem over the zero set of any bent function, obtained by dropping the upper box bound on $p$ altogether.
+
+\begin{definition}[The $d$-dimensional Bent Cone]
+Let $d \ge 1$ and let $b : \F^{2d} \to \F$ be a bent function with $W_b(0) = 2^d$, dual signs $s_b(a) = W_b(a)/2^d \in \{-1, 1\}$, and zero set $B_+ = \{u \in \F^{2d} : b(u) = 0\}$ (of cardinality $2^{2d-1} + 2^{d-1}$). Given $S, E \ge 0$, a vector $q : \F^{2d} \to \Z_{\ge 0}$ belongs to the \emph{Bent Cone} $\mathcal{K}(b; S, E)$ if $\supp(q) \subseteq B_+$, $\sum_{u \in B_+} q(u) = S$, and
+\[
+  s_b(a) W_q(a) \;\ge\; -E \qquad \text{for all } a \in \F^{2d} \setminus \{0\}.
+\]
+\end{definition}
+
+When $b$ is a Maiorana--McFarland bent function containing an affine $d$-flat $H \subset B_+$ through $u_0$, the convex combination $q = (S - E)\frac{1}{2^d}\mathbf{1}_H + E\delta_{u_0}$ lies in $\mathcal{K}(b; S, E)$ and achieves
+\[
+  2^d \sum_{u \in B_+} q(u)^2 \;=\; S^2 + (2^d - 1)E^2.
+\]
+We prove that this quadratic bound holds universally across several general-$d$ regimes and \emph{unconditionally} for all bent functions at $d = 2$ and $d = 3$.
+
+\begin{theorem}[All-$d$ Bent-Cone bounds]\label{thm:alld-cone}
+Let $d \ge 1$, let $b : \F^{2d} \to \F$ be any bent function with $W_b(0) = 2^d$, and let $q \in \mathcal{K}(b; S, E)$.
+\begin{enumerate}
+  \item \emph{$k$-flat sum bound:} For every affine $k$-flat $F \subset B_+$,
+  \[
+    2^d \sum_{u \in F} q(u) \;\le\; 2^k S + (2^d - 2^k) E.
+  \]
+  In particular, $2^d q(u_0) \le S + (2^d - 1)E$ for all $u_0 \in B_+$, and $2^d(q(u_1) + q(u_2)) \le 2S + (2^d - 2)E$ for all distinct $u_1, u_2 \in B_+$.
+  \item \emph{$d$-flat Parseval perturbation:} For every affine $d$-flat $H \subset B_+$, writing $R = S - \sum_{u \in H} q(u) \ge 0$ for the mass outside $H$,
+  \[
+    2^d \sum_{u \in H} q(u)^2 \;\le\; S^2 + (2^d - 1)E^2 - 2(S - E)R + 2R^2.
+  \]
+  In particular, whenever $\supp(q) \subseteq H$ ($R = 0$), we have $2^d \sum_u q(u)^2 \le S^2 + (2^d - 1)E^2$.
+  \item \emph{Exact boundary and large-$E$ regimes:} The inequality $2^d \sum_u q(u)^2 \le S^2 + (2^d - 1)E^2$ holds whenever $E = 0$ or $2(2^d - 1)E \ge (2^d - 2)S$ (in particular for all $E \ge S/2$).
+  \item \emph{Complete $d = 2$ Bent Cone:} For $d = 2$, $4\sum_{u \in B_+} q(u)^2 \le S^2 + 3E^2$ holds for every bent $b : \F^4 \to \F$ and every $0 \le E \le S$.
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}[Proof outline]
+For part~1, summing $\bigl(1 - s_b(a)(-1)^{a \cdot u_0}\bigr)\bigl(s_b(a) W_q(a) + E\bigr) \ge 0$ over $a \in F^\perp$ (where $F = u_0 \oplus V_k \subset B_+$) cancels all dual terms outside $F$ by the bent Poisson identity on $F^\perp$. For part~2, applying part~1 to the hyperplanes of $H$ forces $|W_{\tilde{q}}(a)| \le E + R$ on $H$, and $\F^d$ Parseval yields the stated quadratic perturbation bound. Part~4 follows in eight lines from the pointwise ($k = 0$) and pair ($k = 1$) inequalities on the top two weights of $q$ without any $K_6$ case split.
+\end{proof}
+
+At $d = 3$ ($n = 6$, $B = 8$, $|B_+| = 36$), bent functions on $\F^6$ include both quadratic and degree-$3$ (Rothaus) classes, and simple top-$k$ Karamata majorization fails for $k \in \{3, \dots, 7\}$. We resolve the entire $d = 3$ Bent Cone unconditionally without appealing to Rothaus's classification of $6$-variable bent functions.
+
+\begin{theorem}[Unconditional closure of the $d = 3$ Bent Cone]\label{thm:d3-complete}
+For every bent function $b : \F^6 \to \F$ of arbitrary algebraic degree with $W_b(0) = 8$, every $S, E \ge 0$, and every $q \in \mathcal{K}(b; S, E)$,
+\[
+  8 \sum_{u \in B_+} q(u)^2 \;\le\; S^2 + 7E^2.
+\]
+\end{theorem}
+
+\begin{proof}[Proof architecture]
+Order the support weights $q_1 \ge q_2 \ge q_3 \ge \cdots$ at points $u_1, u_2, u_3, \dots \in B_+$, and split according to whether $u_4 = u_1 \oplus u_2 \oplus u_3$ lies in $B_+$ (Figure~\ref{fig:d3}):
+\begin{enumerate}
+  \item \emph{Case 1: Non-flat top-$3$ triangle ($u_1 \oplus u_2 \oplus u_3 \notin B_+$).} Let $W = \langle u_1 \oplus u_2, u_1 \oplus u_3 \rangle^\perp \subset \F^6$ ($\dim W = 4$). The $2$-flat Poisson sum $t(a) = \sum_{c \in a + \langle u_1 \oplus u_2, u_1 \oplus u_3 \rangle^\perp}$ satisfies $t \in \{-4, -2, 0, 2, 4\}$, on which the exact cubic inequality $t^3 + 3t^2 - 4t \ge 0$ guarantees a dual $2$-subspace $\{0, a_1, a_2, a_1 \oplus a_2\} \subset W$ where $s_b(a_j)(-1)^{a_j \cdot u_1} = -1$ for all $j$. Summing the three corresponding cone inequalities yields
+  \[
+    8(q_1 + q_2 + q_3) \;\le\; 2S + 6E,
+  \]
+  which closes $8\sum q_u^2 \le S^2 + 7E^2$ for all $0 \le E \le S$.
+  \item \emph{Case 2: Flat top-$3$ ($F = \{u_1, u_2, u_3, u_4\} \subset B_+$).} For $3E \ge S$ ($\varepsilon \ge 1/3$), the $2$-flat bound $8\sum_{u \in F} q_u \le 4S + 4E$ combined with convexity and exact factored identities closes the inequality. For $3E < S$, let $x_* \notin F$ maximize $q$ outside $F$, and set $H_1 = F \cup (x_* \oplus V_F)$. If $H_1 \not\subset B_+$, a point of $H_1 \setminus B_+$ produces a non-flat triangle with two points of $F$, directly closing the bound. If $H_1 \subset B_+$, let $y_* \notin H_1$ maximize $q$ outside $H_1$ and set $H_2 = F \cup (y_* \oplus V_F)$. If $H_2 \not\subset B_+$, a non-flat triangle again closes the bound. Finally, if \emph{both} $3$-flats $H_1, H_2$ lie inside $B_+$, they generate a $4$-flat $L_4$ on which $b$ vanishes on three of the four cosets of $V_F$; because a bent function on $\F^6$ cannot vanish on an entire $4$-flat, the $4$-flat Poisson identity forces $b(u_1 \oplus x_* \oplus y_*) = 1$, i.e., $\{u_1, x_*, y_*\}$ is a non-flat triangle. Applying the triangle bound $8(q_1 + q_{x_*} + q_{y_*}) \le 2S + 6E$ alongside the $3$-flat perturbation bound of Theorem~\ref{thm:alld-cone}(2) on $H_1$ closes the remaining branch completely.\qedhere
+\end{enumerate}
+\end{proof}
+
+\begin{center}
+\begin{minipage}{\linewidth}
+\centering
+\DThreeBentConeGeometryFigure
+\captionof{figure}{Geometric case split proving Theorem~\ref{thm:d3-complete} for an arbitrary bent function $b:\F^6\to\F$. (a) When $u_4 = u_1\oplus u_2\oplus u_3 \notin B_+$, the cubic identity $t^3+3t^2-4t\ge 0$ yields the non-flat triangle cut $8(q_1+q_2+q_3) \le 2S+6E$. (b) When $F = \{u_1,u_2,u_3,u_4\} \subset B_+$, two $3$-flat extensions $H_1, H_2 \subset B_+$ force $u_1\oplus x_*\oplus y_* \notin B_+$ via the $4$-flat Poisson identity, yielding $4(q_1+q_{x_*}+q_{y_*}) \le S+3E$ and closing $8\sum q_u^2 \le S^2+7E^2$.}
+\label{fig:d3}
+\end{minipage}
+\end{center}
+
+\section{Open Conjectures and Structural Barriers}\label{sec:open}
+Our results settle the $d = 2$ Box-Walsh inequality and the $d \le 3$ Bent-Cone inequalities completely and point to two sharp general-$d$ conjectures.
+
+\begin{conjecture}[General-$d$ $L_1$ and Box-Walsh conjectures]\label{conj:general-d}
+Let $d \ge 1$, $N = 2^{2d}$, and $B = 2^d$. For every balanced function $p : \F^{2d} \to [-1, 1]$:
+\begin{enumerate}
+  \item $\sum_{a \in \F^{2d}} |W_p(a)| \le B(N - B)$ (proved for $d = 1, 2$; Theorem~\ref{thm:alld-plat} proves the universal bound $(N - 2)B$ for all $d \ge 1$).
+  \item If $|W_p(a)| \le B(1 + \varepsilon)$ with $\varepsilon \in [0, 1]$, then $\sum_{a \in \F^{2d}} W_p(a)^2 \le N(N - B)(1 + \varepsilon^2)$; and on the Bent Cone $\mathcal{K}(b; S, E)$,
+  \[
+    B \sum_{u \in B_+} q(u)^2 \;\le\; S^2 + (B - 1)E^2
+  \]
+  for every bent $b : \F^{2d} \to \F$ and every $S, E \ge 0$ (now proved unconditionally for $d = 1, 2, 3$ and for all $d$ at $E = 0$, on $d$-flat supports, and for $2(B-1)E \ge (B-2)S$).
+\end{enumerate}
+\end{conjecture}
+
+For every $d \ge 1$ and $\varepsilon \in [0, \frac{1}{B-1}]$, taking any Maiorana--McFarland bent function $\tilde{b}$ and any $d$-flat $H \subset B_+$ containing $u_0$, the function $p = \tilde{b} - (1 - \varepsilon)\mathbf{1}_H - B\varepsilon\delta_{u_0}$ attains exact equality $\sum_a W_p(a)^2 = N(N - B)(1 + \varepsilon^2)$. Proving Conjecture~\ref{conj:general-d}(2) for general $d$ would immediately upgrade every subspace $(m+d)$-flat to the sharp $(m+1)$-flat gap $(2^m - 1)\Delta^2 \ge 2^{2m}$. Computational experiments also identify three genuine proof obstructions at $d \ge 3$: the degree-$2$ Shor+RLT SDP already fails at $d = 2$, the $2$-piece convex envelope $\Phi_\varepsilon$ is slightly loose at $d = 3$, and Minkowski decomposition $P(\varepsilon) = (1 - \varepsilon)P(0) + \varepsilon P(1)$ fails for $d \ge 2$.
+
+\appendix
+\section{Lean 4.15.0 Formalization Map}\label{app:lean}
+Every theorem in Sections~\ref{sec:flat}--\ref{sec:cone} is formalized from first principles in six standalone Lean~4.15.0 files ($27{,}911$ lines total) requiring no Mathlib and no external packages. Each file compiles cleanly via \code{lean <file>} (or \code{lake build}) with zero \code{sorry}, zero \code{native\_decide}, zero \code{set\_option}, zero warnings, and axioms strictly within \code{[propext, Classical.choice, Quot.sound]}; the accompanying archive also includes a comparator-checked \code{Challenge}/\code{Solution} pair verifying all $21$ main statements over identical definitions. Table~\ref{tab:lean-files} summarizes the archive inventory, and Table~\ref{tab:lean-map} maps the main theorems in the text to their exact Lean declarations.
+
+\begin{center}
+\begin{minipage}{\linewidth}
+\centering
+\footnotesize
+\renewcommand{\arraystretch}{0.88}
+\begin{tabular}{@{}lrr>{\raggedright\arraybackslash}p{7.6cm}@{}}
+\toprule
+File & Lines & Thms & Scope \\
+\midrule
+\code{FlatBentRigidity.lean} & $7{,}580$ & $26$ & $m$-, $(m+1)$-, $(m+d)$-flats; $K_6$ $d=2$ Box-Walsh; $n=12$ subspace $2010$ \\
+\code{GeneralRigidityExtensions.lean} & $4{,}263$ & $15$ & All-$d$ $L_1$; $d=3$ subspace $-6$; all-$d$ \& $d=2$ Bent Cone; $|S_{2^m}|\le 4$ \\
+\code{D3AndPlateauedRigidity.lean} & $3{,}299$ & $10$ & All-rank $d=2$ $m$-plateaued; $d=3$ non-flat triangle; $k$-/$d$-flat Bent Cone \\
+\code{D3BentConeOneThird.lean} & $3{,}965$ & $2$ & Unconditional all-degree $d=3$ Bent Cone for $3E \ge S$ \\
+\code{D3BentConeComplete.lean} & $6{,}389$ & $2$ & Complete all-degree, all-$E \ge 0$ $d=3$ Bent Cone; all-$d$ $d$-flat perturbation \\
+\code{AllDPlateauedRigidity.lean} & $2{,}415$ & $8$ & All-$d$, all-rank non-subspace $m$-plateaued ($d \ge 1$); $d=3$ $-6$ ($m \ge 9$) \\
+\midrule
+\textbf{Total} & \textbf{27{,}911} & \textbf{63} & \textbf{Zero Mathlib, zero \code{sorry}, zero \code{native\_decide}, zero warnings} \\
+\bottomrule
+\end{tabular}
+\captionof{table}{Standalone Lean~4.15.0 verification files included in the accompanying archive.}
+\label{tab:lean-files}
+\end{minipage}
+\end{center}
+
+\begin{center}
+\begin{minipage}{\linewidth}
+\centering
+\footnotesize
+\renewcommand{\arraystretch}{0.88}
+\begin{tabular}{@{}ll>{\raggedright\arraybackslash}p{7.8cm}@{}}
+\toprule
+Paper result & File & Lean declaration(s) \\
+\midrule
+Theorem~\ref{thm:m-flat} & \code{FlatBentRigidity.lean} & \code{m\_flat\_dobbertin\_exact} \\
+Theorem~\ref{thm:m1-flat} & \code{FlatBentRigidity.lean} & \code{m1\_flat\_exp\_gap}, \code{flat\_m1\_n12\_nl\_le\_2010} \\
+Theorem~\ref{thm:md-flat} & \code{FlatBentRigidity.lean} & \code{general\_flat\_exp\_gap}, \code{general\_flat\_third\_barrier} \\
+Theorem~\ref{thm:n4-l1} & \code{FlatBentRigidity.lean} & \code{n4\_weighted\_balanced\_l1\_le\_48M} \\
+Theorem~\ref{thm:box-walsh} & \code{FlatBentRigidity.lean} & \code{n4\_box\_walsh\_exact} \\
+Corollary~\ref{cor:m2-sharp} & \code{FlatBentRigidity.lean} & \code{m2\_subspace\_sharp\_exp\_gap}, \code{flat\_m2\_subspace\_n12\_nl\_le\_2010} \\
+Theorem~\ref{thm:alld-plat} & \code{AllDPlateauedRigidity.lean} & \code{m\_plateaued\_all\_d\_sign\_sum\_mod4}, \code{non\_subspace\_m\_plateaued\_all\_d\_gap} \\
+Theorem~\ref{thm:k-le-4} & \code{GeneralRigidityExtensions.lean} & \code{non\_subspace\_k\_le\_4\_n12\_nl\_le\_2010}, \code{non\_subspace\_k\_le\_4\_general\_minus6\_from14} \\
+Theorem~\ref{thm:alld-cone}(1) & \code{D3AndPlateauedRigidity.lean} & \code{bent\_cone\_k\_flat\_all\_d} \\
+Theorem~\ref{thm:alld-cone}(2) & \code{D3BentConeComplete.lean} & \code{bent\_cone\_dflat\_perturbation\_all\_d} \\
+Theorem~\ref{thm:alld-cone}(3--4) & \code{GeneralRigidityExtensions.lean} & \code{bent\_cone\_eps\_zero\_all\_d}, \code{bent\_cone\_large\_eps\_all\_d}, \code{bent\_cone\_d2\_all\_eps} \\
+Theorem~\ref{thm:d3-complete} & \code{D3BentConeComplete.lean} & \code{bent\_cone\_d3\_complete} \\
+\bottomrule
+\end{tabular}
+\captionof{table}{Correspondence between main theorems in the manuscript and kernel-checked Lean~4.15.0 declarations.}
+\label{tab:lean-map}
+\end{minipage}
+\end{center}
+
+\paragraph*{Acknowledgments.}
+AI tools were used to assist with proof exploration, Lean~4 formalization, and cross-checking of mathematical arguments.
+
+{\small
+\begin{thebibliography}{9}
+\setlength{\itemsep}{1pt}
+\setlength{\parskip}{0pt}
+\bibitem{Carlet2021}
+C.~Carlet, \emph{Boolean Functions for Cryptography and Coding Theory}, Cambridge University Press, 2021.
+
+\bibitem{Dobbertin1994}
+H.~Dobbertin, \emph{Construction of bent functions and balanced Boolean functions with high nonlinearity}, Fast Software Encryption (FSE 1994), LNCS 1008, pp.~61--74, 1995.
+
+\bibitem{LouXuWang2026}
+Y.~Lou, Y.~Xu, and Q.~Wang, \emph{On the maximum nonlinearity of balanced Boolean functions}, arXiv:2610.17897, 2026.
+
+\bibitem{ShittuEven2026}
+D.~A.~Shittu, \emph{A sharper upper bound on the nonlinearity of balanced Boolean functions in even dimension}, Zenodo preprint, doi:10.5281/zenodo.24546078, November 2026.
+
+\bibitem{XuWang2026}
+Y.~Xu and Q.~Wang, \emph{The maximum nonlinearity of balanced Boolean functions on $10$ variables}, IACR Cryptology ePrint Archive 2026/2797, 2026.
+
+\bibitem{Yuan2026}
+P.~Yuan et al., \emph{On Dobbertin's conjecture for $n = 8$}, IACR Cryptology ePrint Archive 2026/1687, 2026.
+\end{thebibliography}
+}
+
+\end{document}

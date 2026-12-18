@@ -1,0 +1,39 @@
+cff-version: 1.2.0
+message: "If you use this work, please cite it using the following metadata."
+title: "Nonlinearity Barriers for Flat Modifications of Bent Functions"
+authors:
+  - family-names: "Shittu"
+    given-names: "Daniel Ayomide"
+    affiliation: "Rowan University"
+    email: "ologicstudy@gmail.com"
+type: software
+date-released: 2026-12-18
+version: "v1.0.0"
+license: MIT
+keywords:
+  - Boolean functions
+  - bent functions
+  - Dobbertin conjecture
+  - nonlinearity
+  - plateaued functions
+  - Walsh-Hadamard transform
+  - Bent Cone
+  - Lean 4
+  - formal verification
+repository-code: "https://github.com/LizzoLizard/nonlinearity-barriers-flat-bent-modifications"
+abstract: >-
+  Affine-invariant rigidity theory for balanced modifications of arbitrary bent functions on
+  affine (m+d)-flats: universal flat rigidity, the zero-enumeration K_6 Box-Walsh inequality
+  on F_2^4, all-d arbitrary-rank non-subspace m-plateaued rigidity, and unconditional
+  all-degree closure of the d = 3 Bent Cone. Fully formalized in standalone zero-Mathlib
+  Lean 4.15.0 (27,911 lines, 63 headline theorems) with a comparator-checked Challenge/Solution
+  pair of 21 main statements.
+preferred-citation:
+  type: article
+  title: "Nonlinearity Barriers for Flat Modifications of Bent Functions"
+  authors:
+    - family-names: "Shittu"
+      given-names: "Daniel Ayomide"
+      affiliation: "Rowan University"
+  year: 2026
+  notes: "Preprint"

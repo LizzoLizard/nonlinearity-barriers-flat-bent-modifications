@@ -1,0 +1,32 @@
+{
+    "challenge_module": "Challenge",
+    "solution_module": "Solution",
+    "theorem_names": [
+        "FlatBentRigidityChallenge.m_flat_dobbertin_exact",
+        "FlatBentRigidityChallenge.m1_flat_exp_gap",
+        "FlatBentRigidityChallenge.flat_m1_n12_nl_le_2010",
+        "FlatBentRigidityChallenge.general_flat_exp_gap",
+        "FlatBentRigidityChallenge.general_flat_third_barrier",
+        "FlatBentRigidityChallenge.n4_weighted_balanced_l1_le_48M",
+        "FlatBentRigidityChallenge.n4_box_walsh_exact",
+        "FlatBentRigidityChallenge.m2_subspace_sharp_exp_gap",
+        "FlatBentRigidityChallenge.flat_m2_subspace_n12_nl_le_2010",
+        "FlatBentRigidityChallenge.m_plateaued_all_d_sign_sum_mod4",
+        "FlatBentRigidityChallenge.non_subspace_m_plateaued_all_d_gap",
+        "FlatBentRigidityChallenge.flat_m3_plateaued_all_rank_minus6_from18",
+        "FlatBentRigidityChallenge.non_subspace_k_le_4_n12_nl_le_2010",
+        "FlatBentRigidityChallenge.non_subspace_k_le_4_general_minus6_from14",
+        "FlatBentRigidityChallenge.bent_cone_k_flat_all_d",
+        "FlatBentRigidityChallenge.bent_cone_dflat_perturbation_all_d",
+        "FlatBentRigidityChallenge.bent_cone_eps_zero_all_d",
+        "FlatBentRigidityChallenge.bent_cone_large_eps_all_d",
+        "FlatBentRigidityChallenge.bent_cone_d2_all_eps",
+        "FlatBentRigidityChallenge.bent_cone_d3_all_eps_ge_one_third",
+        "FlatBentRigidityChallenge.bent_cone_d3_complete"
+    ],
+    "permitted_axioms": [
+        "propext",
+        "Quot.sound",
+        "Classical.choice"
+    ]
+}

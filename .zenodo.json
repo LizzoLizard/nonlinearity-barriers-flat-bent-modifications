@@ -1,0 +1,39 @@
+{
+  "title": "Nonlinearity Barriers for Flat Modifications of Bent Functions",
+  "upload_type": "publication",
+  "publication_type": "preprint",
+  "description": "<p>We establish an affine-invariant rigidity theory for balanced Boolean functions <em>f</em> : F<sub>2</sub><sup>2<em>m</em></sup> &rarr; F<sub>2</sub> obtained by modifying an arbitrary bent function <em>b</em> on an affine (<em>m</em>+<em>d</em>)-flat <em>A</em>, without normality, Maiorana&ndash;McFarland, or minimal-distance assumptions.</p><p>First, we prove exact Dobbertin rigidity on all <em>m</em>-flats, the sharp exponential gap (2<sup><em>m</em></sup> &minus; 1)&Delta;<sup>2</sup> &ge; 2<sup>2<em>m</em></sup> on all (<em>m</em>+1)-flats (yielding nl(<em>f</em>) &le; 2010 at <em>n</em> = 12 and a &minus;6 drop for all <em>m</em> &ge; 6), and a general (<em>m</em>+<em>d</em>)-flat barrier up to <em>d</em> &lt; <em>m</em>/3. Second, we give a zero-enumeration algebraic proof of the exact <em>d</em> = 2 Box-Walsh inequality &sum;<em>W<sub>p</sub></em>(<em>a</em>)<sup>2</sup> &le; 192<em>M</em><sup>2</sup> + 12&Delta;<sup>2</sup> across all 32,768 sign orthants via a closed-form degree rule on <em>K</em><sub>6</sub>; this bound strictly improves the degree-2 Shor+RLT semidefinite relaxation and gives nl(<em>f</em>) &le; 2010 on all subspace 8-flats at <em>n</em> = 12. Third, we remove the subspace hypothesis completely: for every <em>d</em> &ge; 1 and arbitrary support rank, any <em>m</em>-plateaued restriction <em>b</em>|<sub><em>A</em></sub> obeys a uniform mod 4 sign-sum congruence and quadratic <em>L</em><sub>1</sub> majorization, yielding &minus;6 from <em>m</em> &ge; 8 (<em>d</em> = 2) and <em>m</em> &ge; 9 (<em>d</em> = 3), alongside unconditional nl(<em>f</em>) &le; 2010 on all non-subspace 8-flats at <em>n</em> = 12 with |<em>S</em><sub>64</sub>(<em>b</em>,<em>A</em>)| &le; 4. Finally, we develop the general-<em>d</em> Bent-Cone theory and close the <em>d</em> = 3 Bent-Cone inequality 8&sum;<em>q<sub>u</sub></em><sup>2</sup> &le; <em>S</em><sup>2</sup> + 7<em>E</em><sup>2</sup> unconditionally for every bent function <em>b</em> : F<sub>2</sub><sup>6</sup> &rarr; F<sub>2</sub> of arbitrary algebraic degree and every <em>E</em> &ge; 0.</p><p>Every theorem is formalized from first principles in six standalone Lean 4.15.0 files (27,911 lines, 63 headline theorems, zero Mathlib, zero external imports, zero <code>sorry</code>, zero <code>native_decide</code>, standard kernel axioms only), with a comparator-checked Challenge/Solution suite of 21 headline statements and Lake build configuration.</p><p><strong>Files.</strong> <code>nonlinearity-barriers-flat-bent-modifications-paper.pdf</code> (the preprint); <code>nonlinearity-barriers-flat-bent-modifications-v1.0.0.zip</code> (full repository: LaTeX/TikZ sources, Lean 4.15.0 formalization, Lake configuration, comparator check, and SHA-256 manifest). Source repository: <a href=\"https://github.com/LizzoLizard/nonlinearity-barriers-flat-bent-modifications\">https://github.com/LizzoLizard/nonlinearity-barriers-flat-bent-modifications</a>. Paper licensed CC BY 4.0; code licensed MIT.</p>",
+  "creators": [
+    {
+      "name": "Shittu, Daniel Ayomide",
+      "affiliation": "Rowan University"
+    }
+  ],
+  "license": "mit",
+  "keywords": [
+    "Boolean functions",
+    "bent functions",
+    "Dobbertin conjecture",
+    "nonlinearity",
+    "plateaued functions",
+    "Walsh-Hadamard transform",
+    "Box-Walsh inequality",
+    "Bent Cone",
+    "symmetric cryptography",
+    "Lean 4",
+    "formal verification"
+  ],
+  "related_identifiers": [
+    {
+      "identifier": "https://github.com/LizzoLizard/nonlinearity-barriers-flat-bent-modifications",
+      "relation": "isSupplementedBy",
+      "scheme": "url"
+    },
+    {
+      "identifier": "10.5281/zenodo.24546078",
+      "relation": "references",
+      "scheme": "doi"
+    }
+  ],
+  "version": "v1.0.0"
+}

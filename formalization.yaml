@@ -1,0 +1,95 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+version: "v0.4"
+
+project:
+  name: "nonlinearity-barriers-flat-bent-modifications"
+  description: >-
+    Standalone zero-Mathlib Lean 4.15.0 formalization of Nonlinearity Barriers for Flat
+    Modifications of Bent Functions: affine-invariant m-, (m+1)-, and (m+d)-flat rigidity,
+    the algebraic K_6 Box-Walsh inequality on F_2^4 (strictly beating the degree-2 Shor+RLT SDP),
+    arbitrary-rank non-subspace m-plateaued rigidity for all d >= 1, non-subspace |S_{2^m}| <= 4
+    rigidity, and unconditional all-degree, all-E >= 0 closure of the d = 3 Bent Cone.
+  authors: ["Daniel Ayomide Shittu"]
+  responsible_maintainers: ["Daniel Ayomide Shittu"]
+  license: "MIT"
+
+sources:
+  - title: "Nonlinearity Barriers for Flat Modifications of Bent Functions"
+    authors: ["Daniel Ayomide Shittu"]
+    type: "original-proof"
+    location: "paper/paper.tex"
+    relationship: "formalizes"
+    note: "Complete proof across six standalone Lean 4.15.0 files (27,911 lines, 63 headline theorems), bridged and comparator-verified in lean/Solution.lean."
+    author_endorsement: "participated"
+  - title: "A sharper upper bound on the nonlinearity of balanced Boolean functions in even dimension"
+    authors: ["Daniel Ayomide Shittu"]
+    id: "https://doi.org/10.5281/zenodo.24546078"
+    type: "original-proof"
+    relationship: "background"
+    note: "Prior global -4 upper bound nl_bal(2m) <= 2^(2m-1) - 2^(m-1) - 4 for all m >= 4."
+    author_endorsement: "participated"
+
+classification:
+  arxiv: ["cs.IT", "math.CO", "cs.CR"]
+  msc2020: ["94D10", "94A60", "06E30"]
+
+status:
+  scope: >-
+    All 21 headline theorems from the manuscript (and 63 exported theorems across the six
+    standalone proof modules) are verified with zero sorry, zero native_decide, zero set_option,
+    and zero external imports, and comparator-checked against lean/Challenge.lean.
+  sorry_count: 0
+  sorry_in_definitions: 0
+  axioms: ["propext", "Quot.sound", "Classical.choice"]
+  main_results:
+    - declaration: "FlatBentRigidityChallenge.m_flat_dobbertin_exact"
+      file: "lean/Solution.lean"
+      sorry_count: 0
+      axioms: ["propext", "Quot.sound", "Classical.choice"]
+      comparator_config: "lean/config.json"
+    - declaration: "FlatBentRigidityChallenge.m1_flat_exp_gap"
+      file: "lean/Solution.lean"
+      sorry_count: 0
+      axioms: ["propext", "Quot.sound", "Classical.choice"]
+      comparator_config: "lean/config.json"
+    - declaration: "FlatBentRigidityChallenge.n4_box_walsh_exact"
+      file: "lean/Solution.lean"
+      sorry_count: 0
+      axioms: ["propext", "Quot.sound", "Classical.choice"]
+      comparator_config: "lean/config.json"
+    - declaration: "FlatBentRigidityChallenge.flat_m2_subspace_n12_nl_le_2010"
+      file: "lean/Solution.lean"
+      sorry_count: 0
+      axioms: ["propext", "Quot.sound", "Classical.choice"]
+      comparator_config: "lean/config.json"
+    - declaration: "FlatBentRigidityChallenge.non_subspace_m_plateaued_all_d_gap"
+      file: "lean/Solution.lean"
+      sorry_count: 0
+      axioms: ["propext", "Quot.sound", "Classical.choice"]
+      comparator_config: "lean/config.json"
+    - declaration: "FlatBentRigidityChallenge.non_subspace_k_le_4_n12_nl_le_2010"
+      file: "lean/Solution.lean"
+      sorry_count: 0
+      axioms: ["propext", "Quot.sound", "Classical.choice"]
+      comparator_config: "lean/config.json"
+    - declaration: "FlatBentRigidityChallenge.bent_cone_d2_all_eps"
+      file: "lean/Solution.lean"
+      sorry_count: 0
+      axioms: ["propext", "Quot.sound", "Classical.choice"]
+      comparator_config: "lean/config.json"
+    - declaration: "FlatBentRigidityChallenge.bent_cone_d3_complete"
+      file: "lean/Solution.lean"
+      sorry_count: 0
+      axioms: ["propext", "Quot.sound", "Classical.choice"]
+      comparator_config: "lean/config.json"
+
+fidelity:
+  divergences: >-
+    None. All definitions are elementary (Fin n -> Bool vectors, Walsh-Hadamard transform as an
+    explicit finite sum, Hamming distance to affine functions, bentness, balancedness,
+    m-plateauedness, and invertible affine equivalences) and live in zero-import lean/ChallengeDefs.lean.
+
+review:
+  status: "self-assessed"
+  reviewers: []
+  notes: "No independent peer review recorded here."
