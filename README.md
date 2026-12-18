@@ -1,6 +1,7 @@
 # Nonlinearity Barriers for Flat Modifications of Bent Functions
 
 **Author:** Daniel Ayomide Shittu (Rowan University)  
+**Zenodo DOI:** [10.5281/zenodo.25400268](https://doi.org/10.5281/zenodo.25400268)  
 **Formal verification:** standalone Lean 4.15.0 (`27,911` lines across 6 zero-import proof modules, `63` headline theorems), zero Mathlib, zero `sorry`, zero `native_decide`, zero `set_option`, standard kernel axioms only (`propext`, `Quot.sound`, `Classical.choice`), with a Lake build and comparator-checked `Challenge`/`Solution` pair of 21 headline statements.
 
 ## Contents

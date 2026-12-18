@@ -9,6 +9,11 @@ authors:
 type: software
 date-released: 2026-12-18
 version: "v1.0.0"
+doi: "10.5281/zenodo.25400268"
+identifiers:
+  - type: doi
+    value: "10.5281/zenodo.25400268"
+    description: "Zenodo archive of v1.0.0"
 license: MIT
 keywords:
   - Boolean functions
@@ -36,4 +41,5 @@ preferred-citation:
       given-names: "Daniel Ayomide"
       affiliation: "Rowan University"
   year: 2026
+  doi: "10.5281/zenodo.25400268"
   notes: "Preprint"
